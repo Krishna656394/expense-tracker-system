@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            height: 100vh;
+            width: 220px;
+            position: fixed;
+            background: linear-gradient(180deg, #1e1e2f, #2c2c54);
+            color: white;
+            padding-top: 20px;
+        }
+
+        .sidebar h4 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 12px;
+            text-decoration: none;
+            border-radius: 10px;
+            margin: 5px;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Main */
+        .main {
+            margin-left: 220px;
+            padding: 20px;
+            color: white;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: none;
+            padding: 25px;
+        }
+
+        input {
+            border-radius: 10px !important;
+        }
+
+        .btn-success {
+            border-radius: 20px;
+            padding: 10px 20px;
+        }
+
+        .sidebar { overflow-y: auto; z-index: 1000; transition: transform 0.3s; }
+
+        .menu-btn {
+            display: none;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        select { border-radius: 10px !important; }
+
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; padding: 12px; }
+            .menu-btn { display: inline-block; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <h4>💸 Tracker</h4>
+
+    <a href="dashboard.html"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="profile.html"><i class="fa fa-user"></i> Profile</a>
+    <a href="expense.html"><i class="fa fa-file-invoice-dollar"></i> Expense File</a>
+    <a href="report.html"><i class="fa fa-chart-line"></i> Report File</a>
+    <a href="#" id="logoutBtn"><i class="fa fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+    <div class="d-flex align-items-center mb-4">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu"><i class="fa fa-bars"></i></button>
+        <h3 class="mb-0">✏️ Edit Profile</h3>
+    </div>
+
+    <div class="card mx-auto" style="max-width: 500px;">
+
+        <!-- Profile Icon -->
+        <div class="text-center mb-3">
+            <i class="fa fa-user-circle fa-4x"></i>
+        </div>
+
+        <form id="profileForm">
+
+            <div id="errorBox" class="alert alert-danger d-none" style="white-space: pre-line;" role="alert"></div>
+            <div id="successBox" class="alert alert-success d-none" role="alert"></div>
+
+            <input type="text" id="name" class="form-control mb-3" placeholder="Name" required>
+
+            <label for="email" class="form-label">Email (cannot be changed)</label>
+            <input type="email" id="email" class="form-control mb-3" readonly>
+
+            <input type="tel" id="mobile" class="form-control mb-3" placeholder="Mobile"
+                   pattern="[6-9][0-9]{9}" title="Enter a valid 10 digit mobile number" required>
+
+            <label for="gender" class="form-label">Gender</label>
+            <select id="gender" class="form-select mb-3" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="dob" class="form-label">Date of birth</label>
+            <input type="date" id="dob" class="form-control mb-3" required>
+
+            <input type="text" id="city" class="form-control mb-3" placeholder="City">
+
+            <label for="monthlyBudget" class="form-label">Monthly budget (optional)</label>
+            <input type="number" id="monthlyBudget" class="form-control mb-3" min="0" step="0.01" placeholder="e.g. 5000">
+
+            <div class="text-center">
+                <button type="submit" class="btn btn-success">Update Profile</button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+<script>
+    const form = document.getElementById("profileForm");
+    const errorBox = document.getElementById("errorBox");
+    const successBox = document.getElementById("successBox");
+
+    function showError(message) {
+        successBox.classList.add("d-none");
+        errorBox.textContent = message;
+        errorBox.classList.remove("d-none");
+    }
+
+    function showSuccess(message) {
+        errorBox.classList.add("d-none");
+        successBox.textContent = message;
+        successBox.classList.remove("d-none");
+    }
+
+    function goToLogin() {
+        window.location.href = "login.html";
+    }
+
+    // form me profile ka data bharo
+    function fillForm(profile) {
+        document.getElementById("name").value = profile.name;
+        document.getElementById("email").value = profile.email;
+        document.getElementById("mobile").value = profile.mobile;
+        document.getElementById("gender").value = profile.gender;
+        document.getElementById("dob").value = profile.dob;
+        document.getElementById("city").value = profile.city ? profile.city : "";
+        document.getElementById("monthlyBudget").value = profile.monthlyBudget ? profile.monthlyBudget : "";
+    }
+
+    async function loadProfile() {
+        try {
+            const response = await fetch("/api/profile");
+            if (response.status === 401) {
+                goToLogin();
+                return;
+            }
+            fillForm(await response.json());
+        } catch (error) {
+            showError("Could not load your profile. Is the app running?");
+        }
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        errorBox.classList.add("d-none");
+
+        const budgetText = document.getElementById("monthlyBudget").value;
+
+        const data = {
+            name: document.getElementById("name").value,
+            mobile: document.getElementById("mobile").value,
+            gender: document.getElementById("gender").value,
+            dob: document.getElementById("dob").value,
+            city: document.getElementById("city").value,
+            // khaali chhodo to null jaata hai aur purana budget waisa hi rehta hai
+            monthlyBudget: budgetText === "" ? null : Number(budgetText)
+        };
+
+        try {
+            const response = await fetch("/api/profile", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            if (response.status === 401) {
+                goToLogin();
+                return;
+            }
+
+            if (response.ok) {
+                showSuccess("Profile updated successfully.");
+                setTimeout(function () {
+                    window.location.href = "profile.html";
+                }, 1000);
+            } else {
+                const error = await response.json();
+                showError(Object.values(error).join("\n"));
+            }
+        } catch (error) {
+            showError("Could not reach the server. Is the app running?");
+        }
+    });
+
+    // logout button
+    document.getElementById("logoutBtn").addEventListener("click", async function (event) {
+        event.preventDefault();
+        await fetch("/api/auth/logout", { method: "POST" });
+        goToLogin();
+    });
+
+    // phone par sidebar kholna aur band karna
+    document.getElementById("menuBtn").addEventListener("click", function () {
+        document.getElementById("sidebar").classList.toggle("open");
+    });
+
+    loadProfile();
+</script>
+</body>
+</html>
